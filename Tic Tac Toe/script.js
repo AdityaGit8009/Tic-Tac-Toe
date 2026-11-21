@@ -1,57 +1,78 @@
-//console.log("Welcome to Tic Tac Toe");
-let turn = "X"
-let Isgameover = false;
+const winningLines = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6],
+];
 
-//function to change the turn
-const changeTurn = ()=>{
-    return turn === "X"?"0": "X"
+const squares = Array.from(document.querySelectorAll(".box"));
+const marks = squares.map((square) => square.querySelector(".boxtext"));
+const info = document.querySelector(".info");
+const line = document.querySelector(".line");
+const resetButton = document.querySelector("#reset");
+let turn = "X";
+
+function setMark(index, mark) {
+  marks[index].textContent = mark;
+  const row = Math.floor(index / 3) + 1;
+  const column = (index % 3) + 1;
+  squares[index].setAttribute("aria-label", `Row ${row}, column ${column}, ${mark || "empty"}`);
 }
-//function to check for a win
-const checkWin = ()=>{
-    let boxtext = document.getElementsByClassName('boxtext')
-    let wins = [
-    [0, 1, 2, 5, 5, 0],
-    [3, 4, 5, 5, 15, 0],
-    [6, 7, 8, 5, 25, 0],
-    [1, 3, 6, -5, 15, 90],
-    [1, 4, 7, 5, 15, 90],
-    [2, 5, 8, 15, 15, 90],
-    [0, 4, 8, 5, 15, 45],
-    [2, 4, 6, 5, 15, 135],
-    ]
-    wins.forEach(e =>{
-        if((boxtext[e[0]].innerText === boxtext[e[1]].innerText) && (boxtext[e[2]].innerText === boxtext[e[1]].innerText) && (boxtext[e[0]].innerText !== "")){
-            document.querySelector('.info').innerText = boxtext[e[0]].innerText + " Won"
-            Isgameover = true
-            document.querySelector(".line").style.width = "20vw";
-            document.querySelector(".line").style.transform = `translate(${e[3]}vw, ${e[4]}vw) rotate(${e[5]}deg)`;
-        }
-    })
+
+function drawWinningLine([start, , end]) {
+  const column = start % 3;
+  const row = Math.floor(start / 3);
+  const dx = (end % 3) - column;
+  const dy = Math.floor(end / 3) - row;
+
+  // Anchor at the first square's center and extend to the last square's center.
+  line.style.left = `${((column + 0.5) / 3) * 100}%`;
+  line.style.top = `${((row + 0.5) / 3) * 100}%`;
+  line.style.transform = `translateY(-50%) rotate(${Math.atan2(dy, dx)}rad)`;
+  line.style.width = `${(Math.hypot(dx, dy) / 3) * 100}%`;
 }
-//Game Logic
 
-let boxes = document.getElementsByClassName("box");
-Array.from(boxes).forEach(element =>{
-    let boxtext = element.querySelector('.boxtext');
-    element.addEventListener('click', ()=>{
-        if(boxtext.innerText === ''){
-            boxtext.innerText = turn;
-            turn = changeTurn();
-            checkWin();
-            if(!Isgameover){
-                document.getElementsByClassName("info")[0].innerText ="Turn for " + turn;
-            }
-        }
-    })
-})
+function playSquare(index) {
+  if (squares[index].disabled) {
+    return;
+  }
 
-reset.addEventListener('click', ()=>{
-        let boxtexts = document.querySelectorAll('.boxtext');
-        Array.from(boxtexts).forEach(element =>{
-            element.innerText = ""
-        });
-        turn = "X";
-        Isgameover = false
-        document.querySelector(".line").style.width = "0";
-        document.getElementsByClassName("info")[0].innerText ="Turn for " + turn;
-})
+  setMark(index, turn);
+  squares[index].disabled = true;
+  const win = winningLines.find((indices) =>
+    indices.every((i) => marks[i].textContent === turn)
+  );
+
+  if (win) {
+    drawWinningLine(win);
+    info.textContent = `${turn} Won`;
+    squares.forEach((square) => {
+      square.disabled = true;
+    });
+  } else if (squares.every((square) => square.disabled)) {
+    info.textContent = "Draw";
+  } else {
+    turn = turn === "X" ? "0" : "X";
+    info.textContent = `Turn for ${turn}`;
+  }
+}
+
+function resetRound() {
+  turn = "X";
+  squares.forEach((square, index) => {
+    square.disabled = false;
+    setMark(index, "");
+  });
+  line.style.width = "0";
+  info.textContent = `Turn for ${turn}`;
+}
+
+squares.forEach((square, index) => {
+  square.addEventListener("click", () => playSquare(index));
+});
+resetButton.addEventListener("click", resetRound);
+resetRound();
