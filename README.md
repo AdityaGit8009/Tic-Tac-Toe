@@ -2,6 +2,8 @@
 
 A two-player browser game for people sharing one keyboard or mouse. X goes first, and the second player uses the numeral 0. Place three marks in a row, column, or diagonal to win. Filling the board without a winning line ends the round in a draw.
 
+[Open the live demo on Vercel](https://adityagit-tic-tac-toe.vercel.app)
+
 ## Run locally
 
 After cloning or downloading the repository, open `Tic Tac Toe/index.html` in a browser. The game uses plain HTML, CSS, and JavaScript and runs directly from disk.
