@@ -72,7 +72,18 @@ function resetRound() {
 }
 
 squares.forEach((square, index) => {
-  square.addEventListener("click", () => playSquare(index));
+  square.addEventListener("click", (event) => {
+    playSquare(index);
+    if (event.detail !== 0) return;
+
+    const nextSquare = squares.slice(index + 1).find((square) => !square.disabled)
+      ?? squares.find((square) => !square.disabled)
+      ?? resetButton;
+    nextSquare.focus();
+  });
 });
-resetButton.addEventListener("click", resetRound);
+resetButton.addEventListener("click", (event) => {
+  resetRound();
+  if (event.detail === 0) squares[0].focus();
+});
 resetRound();
